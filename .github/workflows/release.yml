@@ -121,7 +121,7 @@ jobs:
 
   macos:
     if: (inputs.targets || 'all') == 'all' || inputs.targets == 'macos'
-    runs-on: macos-15
+    runs-on: xcode-27
     permissions:
       contents: read
     steps:
@@ -156,7 +156,7 @@ jobs:
 
   ios:
     if: (inputs.targets || 'all') == 'all' || inputs.targets == 'ios'
-    runs-on: macos-15
+    runs-on: xcode-27
     permissions:
       contents: read
     steps:
