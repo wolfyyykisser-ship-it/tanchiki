@@ -14,7 +14,7 @@ on:
         default: "v26.12.2"
         type: string
       targets:
-        description: "Platforms to build (all, windows, android, apple)"
+        description: "Platforms to build (all, windows, android, macos, ios)"
         required: false
         default: "all"
         type: choice
@@ -22,7 +22,8 @@ on:
           - all
           - windows
           - android
-          - apple
+          - macos
+          - ios
   repository_dispatch:
     types: [build-client, build-mononet]
 
@@ -118,8 +119,8 @@ jobs:
           path: dist/MonoNet-android-universal.apk
           if-no-files-found: error
 
-  apple:
-    if: (inputs.targets || 'all') == 'all' || inputs.targets == 'apple'
+  macos:
+    if: (inputs.targets || 'all') == 'all' || inputs.targets == 'macos'
     runs-on: macos-15
     permissions:
       contents: read
@@ -136,7 +137,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Build macOS & iOS clients
+      - name: Build macOS client
         env:
           SRC_TOKEN: ${{ secrets.ENGINE_READ_TOKEN }}
           SRC_REPO: ${{ secrets.ENGINE_REPO }}
@@ -144,22 +145,55 @@ jobs:
           set -Eeuo pipefail
           git clone --quiet --depth 1 --branch "$SOURCE_REF" \
             "https://x-access-token:${SRC_TOKEN}@github.com/${SRC_REPO}.git" engine >/dev/null 2>&1
-          bash engine/scripts/ci-apple.sh "$PWD/dist"
+          bash engine/scripts/ci-macos.sh "$PWD/dist"
           rm -rf engine
           ls -lh dist/
       - uses: actions/upload-artifact@v4
         with:
-          name: out-apple
-          path: |
-            dist/MonoNet-macos-arm64.zip
-            dist/MonoNet-ios-unsigned.ipa
+          name: out-macos
+          path: dist/MonoNet-macos-arm64.zip
+          if-no-files-found: error
+
+  ios:
+    if: (inputs.targets || 'all') == 'all' || inputs.targets == 'ios'
+    runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Build iOS client
+        env:
+          SRC_TOKEN: ${{ secrets.ENGINE_READ_TOKEN }}
+          SRC_REPO: ${{ secrets.ENGINE_REPO }}
+        run: |
+          set -Eeuo pipefail
+          git clone --quiet --depth 1 --branch "$SOURCE_REF" \
+            "https://x-access-token:${SRC_TOKEN}@github.com/${SRC_REPO}.git" engine >/dev/null 2>&1
+          bash engine/scripts/ci-ios.sh "$PWD/dist"
+          rm -rf engine
+          ls -lh dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out-ios
+          path: dist/MonoNet-ios-unsigned.ipa
           if-no-files-found: error
 
   publish:
-    needs: [windows, android, apple]
+    needs: [windows, android, macos, ios]
     if: >-
       !failure() && !cancelled() &&
-      (needs.windows.result == 'success' || needs.android.result == 'success' || needs.apple.result == 'success')
+      (needs.windows.result == 'success' || needs.android.result == 'success' || needs.macos.result == 'success' || needs.ios.result == 'success')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
