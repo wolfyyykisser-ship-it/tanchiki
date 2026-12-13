@@ -8,10 +8,10 @@ Grab the latest game client build from the [**Releases**](https://github.com/wol
 
 | Platform | Package | Notes |
 | :--- | :--- | :--- |
-| **Windows (64-bit)** | `MonoNet-windows-x64-setup.exe` / `MonoNet-windows-x64.zip` | Desktop installer or portable archive (`MonoNet.exe`) |
-| **Android** | `MonoNet-android-universal.apk` | Universal `arm64-v8a` + `x86_64` APK |
-| **macOS** | `MonoNet-macos-arm64.zip` | Apple Silicon app bundle (`MonoNet.app`) |
-| **iOS** | `MonoNet-ios-unsigned.ipa` | Mobile app bundle |
+| **Windows (64-bit)** | [`MonoNet-windows-x64-setup.exe`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/MonoNet-windows-x64-setup.exe) / [`MonoNet-windows-x64.zip`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/MonoNet-windows-x64.zip) | Desktop installer or portable archive (`MonoNet.exe`) |
+| **Android** | [`MonoNet-android-universal.apk`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/MonoNet-android-universal.apk) | Universal `arm64-v8a` + `x86_64` APK |
+| **macOS** | [`MonoNet-macos-arm64.zip`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/MonoNet-macos-arm64.zip) | Apple Silicon app bundle (`MonoNet.app`) |
+| **iOS** | [`MonoNet-ios-unsigned.ipa`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/MonoNet-ios-unsigned.ipa) | Mobile app bundle |
 
 ## Getting into a Match
 
