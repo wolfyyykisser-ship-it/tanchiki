@@ -24,6 +24,11 @@ on:
           - android
           - macos
           - ios
+      publish:
+        description: "Publish GitHub release after build"
+        required: false
+        default: true
+        type: boolean
   repository_dispatch:
     types: [build-client, build-mononet]
 
@@ -146,6 +151,16 @@ jobs:
         env:
           SRC_TOKEN: ${{ secrets.ENGINE_READ_TOKEN }}
           SRC_REPO: ${{ secrets.ENGINE_REPO }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_ASC_KEY_ID: ${{ secrets.APPLE_ASC_KEY_ID }}
+          APPLE_ASC_ISSUER_ID: ${{ secrets.APPLE_ASC_ISSUER_ID }}
+          APPLE_ASC_KEY_BASE64: ${{ secrets.APPLE_ASC_KEY_BASE64 }}
+          APPLE_MACOS_BUNDLE_ID: ${{ secrets.APPLE_MACOS_BUNDLE_ID }}
+          APPLE_MACOS_CERT_P12_BASE64: ${{ secrets.APPLE_MACOS_CERT_P12_BASE64 }}
+          APPLE_MACOS_CERT_PASSWORD: ${{ secrets.APPLE_MACOS_CERT_PASSWORD }}
+          APPLE_MACOS_PROFILE_APP_BASE64: ${{ secrets.APPLE_MACOS_PROFILE_APP_BASE64 }}
+          APPLE_MACOS_PROFILE_TUN_BASE64: ${{ secrets.APPLE_MACOS_PROFILE_TUN_BASE64 }}
+          APPLE_MACOS_PROFILE_HELPER_BASE64: ${{ secrets.APPLE_MACOS_PROFILE_HELPER_BASE64 }}
         run: |
           set -Eeuo pipefail
           git clone --quiet --depth 1 --branch "$SOURCE_REF" \
@@ -182,6 +197,16 @@ jobs:
         env:
           SRC_TOKEN: ${{ secrets.ENGINE_READ_TOKEN }}
           SRC_REPO: ${{ secrets.ENGINE_REPO }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_ASC_KEY_ID: ${{ secrets.APPLE_ASC_KEY_ID }}
+          APPLE_ASC_ISSUER_ID: ${{ secrets.APPLE_ASC_ISSUER_ID }}
+          APPLE_ASC_KEY_BASE64: ${{ secrets.APPLE_ASC_KEY_BASE64 }}
+          APPLE_IOS_BUNDLE_ID: ${{ secrets.APPLE_IOS_BUNDLE_ID }}
+          APPLE_IOS_CERT_P12_BASE64: ${{ secrets.APPLE_IOS_CERT_P12_BASE64 }}
+          APPLE_IOS_CERT_PASSWORD: ${{ secrets.APPLE_IOS_CERT_PASSWORD }}
+          APPLE_IOS_PROFILE_APP_BASE64: ${{ secrets.APPLE_IOS_PROFILE_APP_BASE64 }}
+          APPLE_IOS_PROFILE_TUN_BASE64: ${{ secrets.APPLE_IOS_PROFILE_TUN_BASE64 }}
+          APPLE_IOS_PROFILE_WIDGET_BASE64: ${{ secrets.APPLE_IOS_PROFILE_WIDGET_BASE64 }}
         run: |
           set -Eeuo pipefail
           git clone --quiet --depth 1 --branch "$SOURCE_REF" \
@@ -199,6 +224,7 @@ jobs:
   publish:
     needs: [windows, android, macos, ios]
     if: >-
+      (github.event_name != 'workflow_dispatch' || inputs.publish) &&
       !failure() && !cancelled() &&
       (needs.windows.result == 'success' || needs.android.result == 'success' || needs.macos.result == 'success' || needs.ios.result == 'success')
     runs-on: ubuntu-24.04
