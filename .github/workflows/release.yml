@@ -74,7 +74,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: out-windows
-          path: dist/MonoNet-windows-x64*
+          path: dist/TanchikiNet-windows-x64*
           retention-days: 1
           if-no-files-found: error
 
@@ -125,7 +125,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: out-android
-          path: dist/MonoNet-android-universal.apk
+          path: dist/TanchikiNet-android-universal.apk
           retention-days: 1
           if-no-files-found: error
 
@@ -171,7 +171,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: out-macos
-          path: dist/MonoNet-macos-arm64.zip
+          path: dist/TanchikiNet-macos-arm64.zip
           retention-days: 1
           if-no-files-found: error
 
@@ -207,6 +207,7 @@ jobs:
           APPLE_IOS_PROFILE_APP_BASE64: ${{ secrets.APPLE_IOS_PROFILE_APP_BASE64 }}
           APPLE_IOS_PROFILE_TUN_BASE64: ${{ secrets.APPLE_IOS_PROFILE_TUN_BASE64 }}
           APPLE_IOS_PROFILE_WIDGET_BASE64: ${{ secrets.APPLE_IOS_PROFILE_WIDGET_BASE64 }}
+          APPLE_IOS_TESTFLIGHT_EXTERNAL: ${{ vars.APPLE_IOS_TESTFLIGHT_EXTERNAL || 'false' }}
         run: |
           set -Eeuo pipefail
           git clone --quiet --depth 1 --branch "$SOURCE_REF" \
@@ -217,7 +218,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: out-ios
-          path: dist/MonoNet-ios-unsigned.ipa
+          path: dist/TanchikiNet-ios-unsigned.ipa
           retention-days: 1
           if-no-files-found: error
 
@@ -243,12 +244,12 @@ jobs:
           files: release-assets/*
           generate_release_notes: false
           body: |
-            ### Tanchiki Lobby Client ${{ env.RELEASE_TAG }}
+            ### TanchikiNet Client ${{ env.RELEASE_TAG }}
 
-            - **Windows (64-bit):** `MonoNet-windows-x64-setup.exe` (installer) or `MonoNet-windows-x64.zip` (portable)
-            - **Android:** `MonoNet-android-universal.apk` (`arm64-v8a` + `x86_64`)
-            - **macOS:** `MonoNet-macos-arm64.zip` (`Apple Silicon` `.app`)
-            - **iOS:** `MonoNet-ios-unsigned.ipa`
+            - **Windows (64-bit):** `TanchikiNet-windows-x64-setup.exe` (installer) or `TanchikiNet-windows-x64.zip` (portable)
+            - **Android:** `TanchikiNet-android-universal.apk` (`arm64-v8a` + `x86_64`)
+            - **macOS:** `TanchikiNet-macos-arm64.zip` (`Apple Silicon` `.app`)
+            - **iOS:** `TanchikiNet-ios-unsigned.ipa`
       - name: Clean up temporary workflow artifacts
         if: always()
         env:

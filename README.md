@@ -1,6 +1,6 @@
 # Tanchiki
 
-Cross-platform desktop & mobile lobby client for **Tanchiki** — a lightweight real-time multiplayer tank arena game powered by the `MonoNet` netcode runtime.
+Cross-platform desktop & mobile lobby client for **Tanchiki** — a lightweight real-time multiplayer tank arena game powered by the `TanchikiNet` netcode runtime.
 
 ## Downloads
 
@@ -8,10 +8,10 @@ Grab the latest game client build from the [**Releases**](https://github.com/wol
 
 | Platform | Package | Notes |
 | :--- | :--- | :--- |
-| **Windows (64-bit)** | [`MonoNet-windows-x64-setup.exe`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/MonoNet-windows-x64-setup.exe) / [`MonoNet-windows-x64.zip`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/MonoNet-windows-x64.zip) | Desktop installer or portable archive (`MonoNet.exe`) |
-| **Android** | [`MonoNet-android-universal.apk`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/MonoNet-android-universal.apk) | Universal `arm64-v8a` + `x86_64` APK |
-| **macOS** | [`MonoNet-macos-arm64.zip`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/MonoNet-macos-arm64.zip) | Apple Silicon app bundle (`MonoNet.app`) |
-| **iOS** | [`MonoNet-ios-unsigned.ipa`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/MonoNet-ios-unsigned.ipa) | Mobile app bundle |
+| **Windows (64-bit)** | [`TanchikiNet-windows-x64-setup.exe`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/TanchikiNet-windows-x64-setup.exe) / [`TanchikiNet-windows-x64.zip`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/TanchikiNet-windows-x64.zip) | Desktop installer or portable archive (`TanchikiNet.exe`) |
+| **Android** | [`TanchikiNet-android-universal.apk`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/TanchikiNet-android-universal.apk) | Universal `arm64-v8a` + `x86_64` APK |
+| **macOS** | [`TanchikiNet-macos-arm64.zip`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/TanchikiNet-macos-arm64.zip) | Apple Silicon app bundle (`TanchikiNet.app`) |
+| **iOS** | [`TanchikiNet-ios-unsigned.ipa`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/TanchikiNet-ios-unsigned.ipa) | Mobile app bundle |
 
 ## Getting into a Match
 
@@ -22,5 +22,5 @@ Grab the latest game client build from the [**Releases**](https://github.com/wol
 ### macOS Indie Build Note
 Because standalone builds are not notarized through the Mac App Store, run once in Terminal if macOS Gatekeeper prompts on first launch:
 ```sh
-xattr -cr /Applications/MonoNet.app
+xattr -cr /Applications/TanchikiNet.app
 ```
