@@ -61,6 +61,7 @@ jobs:
         with:
           channel: stable
           cache: true
+          pub-cache: false
           cache-key: "flutter-:os:-:channel:-:version:-:arch:"
       - name: Prepare workspace
         shell: bash
@@ -128,6 +129,7 @@ jobs:
         with:
           channel: stable
           cache: true
+          pub-cache: false
           cache-key: "flutter-:os:-:channel:-:version:-:arch:"
       - name: Prepare workspace
         env:
@@ -144,23 +146,25 @@ jobs:
           key: pub-v1-${{ runner.os }}-${{ hashFiles('engine/**/pubspec.lock') }}
           restore-keys: |
             pub-v1-${{ runner.os }}-
-      - name: Cache Go modules and tools
+      - name: Cache Go modules
         uses: actions/cache@v4
         with:
-          path: |
-            ~/go/pkg/mod
-            ~/go/bin
-          key: gomod-android-v1-${{ runner.os }}-${{ steps.setup-go.outputs.go-version }}-${{ hashFiles('engine/**/go.sum') }}
+          path: ~/go/pkg/mod
+          key: gomod-v1-${{ runner.os }}-${{ hashFiles('engine/**/go.sum') }}
           restore-keys: |
-            gomod-android-v1-${{ runner.os }}-${{ steps.setup-go.outputs.go-version }}-
-            gomod-android-v1-${{ runner.os }}-
+            gomod-v1-${{ runner.os }}-
+      - name: Cache Android Go tools
+        uses: actions/cache@v4
+        with:
+          path: ~/go/bin
+          key: gobin-android-v1-${{ runner.os }}-${{ steps.setup-go.outputs.go-version }}-${{ hashFiles('engine/**/go.mod') }}
       - name: Cache Gradle wrapper and dependencies
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/wrapper
             ~/.gradle/caches/modules-2
-          key: gradle-v1-${{ runner.os }}-${{ hashFiles('engine/**/gradle-wrapper.properties', 'engine/**/build.gradle.kts', 'engine/**/settings.gradle.kts') }}
+          key: gradle-v1-${{ runner.os }}-${{ hashFiles('engine/**/gradle-wrapper.properties', 'engine/**/build.gradle.kts', 'engine/**/settings.gradle.kts', 'engine/**/pubspec.lock') }}
           restore-keys: |
             gradle-v1-${{ runner.os }}-
       - id: ndk-cache
@@ -221,6 +225,7 @@ jobs:
         with:
           channel: stable
           cache: true
+          pub-cache: false
           cache-key: "flutter-:os:-:channel:-:version:-:arch:"
       - name: Prepare workspace
         env:
@@ -299,6 +304,7 @@ jobs:
         with:
           channel: stable
           cache: true
+          pub-cache: false
           cache-key: "flutter-:os:-:channel:-:version:-:arch:"
       - name: Prepare workspace
         env:
