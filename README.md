@@ -11,7 +11,7 @@ Grab the latest game client build from the [**Releases**](https://github.com/wol
 | **Windows (64-bit)** | [`TanchikiNet-windows-x64-setup.exe`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/TanchikiNet-windows-x64-setup.exe) / [`TanchikiNet-windows-x64.zip`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/TanchikiNet-windows-x64.zip) | Desktop installer or portable archive (`TanchikiNet.exe`) |
 | **Android** | [`TanchikiNet-android-universal.apk`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/TanchikiNet-android-universal.apk) | Universal `arm64-v8a` + `x86_64` APK |
 | **macOS** | [`TanchikiNet-macos-arm64.zip`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/TanchikiNet-macos-arm64.zip) | Apple Silicon app bundle (`TanchikiNet.app`) |
-| **iOS** | [`TanchikiNet-ios-unsigned.ipa`](https://github.com/wolfyyykisser-ship-it/tanchiki/releases/latest/download/TanchikiNet-ios-unsigned.ipa) | Mobile app bundle |
+| **iOS** | [TestFlight](https://testflight.apple.com/join/9HV2CBQt) | Install via Apple TestFlight |
 
 ## Getting into a Match
 

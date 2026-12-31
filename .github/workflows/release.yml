@@ -50,6 +50,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
+          cache: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -59,7 +60,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Build Windows client
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:"
+      - name: Prepare workspace
         shell: bash
         env:
           SRC_TOKEN: ${{ secrets.ENGINE_READ_TOKEN }}
@@ -68,9 +71,30 @@ jobs:
           set -Eeuo pipefail
           git clone --quiet --depth 1 --branch "$SOURCE_REF" \
             "https://x-access-token:${SRC_TOKEN}@github.com/${SRC_REPO}.git" engine >/dev/null 2>&1
+      - name: Cache Pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/Pub/Cache
+          key: pub-v1-${{ runner.os }}-${{ hashFiles('engine/**/pubspec.lock') }}
+          restore-keys: |
+            pub-v1-${{ runner.os }}-
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: gomod-v1-${{ runner.os }}-${{ hashFiles('engine/**/go.sum') }}
+          restore-keys: |
+            gomod-v1-${{ runner.os }}-
+      - name: Build Windows client
+        shell: bash
+        run: |
+          set -Eeuo pipefail
           bash engine/scripts/ci-windows.sh "$PWD/dist" "$RELEASE_TAG"
-          rm -rf engine
           ls -lh dist/
+      - name: Clean workspace
+        if: always()
+        shell: bash
+        run: rm -rf engine
       - uses: actions/upload-artifact@v4
         with:
           name: out-windows
@@ -87,41 +111,89 @@ jobs:
       - name: Install host libraries
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq clang libclang-dev pkg-config libgtk-3-dev libx11-dev libxi-dev
+          sudo apt-get install -y -qq clang libclang-dev
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
-      - uses: actions/setup-go@v5
+      - id: setup-go
+        uses: actions/setup-go@v5
         with:
           go-version: stable
+          cache: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:"
+      - name: Prepare workspace
+        env:
+          SRC_TOKEN: ${{ secrets.ENGINE_READ_TOKEN }}
+          SRC_REPO: ${{ secrets.ENGINE_REPO }}
+        run: |
+          set -Eeuo pipefail
+          git clone --quiet --depth 1 --branch "$SOURCE_REF" \
+            "https://x-access-token:${SRC_TOKEN}@github.com/${SRC_REPO}.git" engine >/dev/null 2>&1
+      - name: Cache Pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-v1-${{ runner.os }}-${{ hashFiles('engine/**/pubspec.lock') }}
+          restore-keys: |
+            pub-v1-${{ runner.os }}-
+      - name: Cache Go modules and tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/go/bin
+          key: gomod-android-v1-${{ runner.os }}-${{ steps.setup-go.outputs.go-version }}-${{ hashFiles('engine/**/go.sum') }}
+          restore-keys: |
+            gomod-android-v1-${{ runner.os }}-${{ steps.setup-go.outputs.go-version }}-
+            gomod-android-v1-${{ runner.os }}-
+      - name: Cache Gradle wrapper and dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/wrapper
+            ~/.gradle/caches/modules-2
+          key: gradle-v1-${{ runner.os }}-${{ hashFiles('engine/**/gradle-wrapper.properties', 'engine/**/build.gradle.kts', 'engine/**/settings.gradle.kts') }}
+          restore-keys: |
+            gradle-v1-${{ runner.os }}-
+      - id: ndk-cache
+        name: Cache Android NDK
+        uses: actions/cache@v4
+        with:
+          path: ~/android-ndk-r30
+          key: ndk-v1-${{ runner.os }}-r30
       - id: ndk
+        if: steps.ndk-cache.outputs.cache-hit != 'true'
         uses: nttld/setup-ndk@v1
         with:
           ndk-version: r30
           add-to-path: false
+      - name: Stage NDK cache
+        if: steps.ndk-cache.outputs.cache-hit != 'true'
+        run: |
+          rm -rf "$HOME/android-ndk-r30"
+          mv "${{ steps.ndk.outputs.ndk-path }}" "$HOME/android-ndk-r30" || (cp -a "${{ steps.ndk.outputs.ndk-path }}" "$HOME/android-ndk-r30" && rm -rf "${{ steps.ndk.outputs.ndk-path }}")
       - name: Build Android client
         env:
-          SRC_TOKEN: ${{ secrets.ENGINE_READ_TOKEN }}
-          SRC_REPO: ${{ secrets.ENGINE_REPO }}
-          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -Eeuo pipefail
-          git clone --quiet --depth 1 --branch "$SOURCE_REF" \
-            "https://x-access-token:${SRC_TOKEN}@github.com/${SRC_REPO}.git" engine >/dev/null 2>&1
+          export ANDROID_NDK_HOME="$HOME/android-ndk-r30"
           bash engine/scripts/ci-android.sh "$PWD/dist"
-          rm -rf engine
           ls -lh dist/
+      - name: Clean workspace
+        if: always()
+        run: rm -rf engine
       - uses: actions/upload-artifact@v4
         with:
           name: out-android
@@ -141,16 +213,48 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
+          cache: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Build macOS client
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:"
+      - name: Prepare workspace
         env:
           SRC_TOKEN: ${{ secrets.ENGINE_READ_TOKEN }}
           SRC_REPO: ${{ secrets.ENGINE_REPO }}
+        run: |
+          set -Eeuo pipefail
+          git clone --quiet --depth 1 --branch "$SOURCE_REF" \
+            "https://x-access-token:${SRC_TOKEN}@github.com/${SRC_REPO}.git" engine >/dev/null 2>&1
+      - name: Cache Pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-v1-${{ runner.os }}-${{ hashFiles('engine/**/pubspec.lock') }}
+          restore-keys: |
+            pub-v1-${{ runner.os }}-
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: gomod-v1-${{ runner.os }}-${{ hashFiles('engine/**/go.sum') }}
+          restore-keys: |
+            gomod-v1-${{ runner.os }}-
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/.cocoapods/repos
+          key: pods-v1-macos-${{ hashFiles('engine/**/pubspec.lock') }}
+          restore-keys: |
+            pods-v1-macos-
+      - name: Build macOS client
+        env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_ASC_KEY_ID: ${{ secrets.APPLE_ASC_KEY_ID }}
           APPLE_ASC_ISSUER_ID: ${{ secrets.APPLE_ASC_ISSUER_ID }}
@@ -163,11 +267,11 @@ jobs:
           APPLE_MACOS_PROFILE_HELPER_BASE64: ${{ secrets.APPLE_MACOS_PROFILE_HELPER_BASE64 }}
         run: |
           set -Eeuo pipefail
-          git clone --quiet --depth 1 --branch "$SOURCE_REF" \
-            "https://x-access-token:${SRC_TOKEN}@github.com/${SRC_REPO}.git" engine >/dev/null 2>&1
           bash engine/scripts/ci-macos.sh "$PWD/dist"
-          rm -rf engine
           ls -lh dist/
+      - name: Clean workspace
+        if: always()
+        run: rm -rf engine
       - uses: actions/upload-artifact@v4
         with:
           name: out-macos
@@ -187,16 +291,48 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
+          cache: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Build iOS client
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:"
+      - name: Prepare workspace
         env:
           SRC_TOKEN: ${{ secrets.ENGINE_READ_TOKEN }}
           SRC_REPO: ${{ secrets.ENGINE_REPO }}
+        run: |
+          set -Eeuo pipefail
+          git clone --quiet --depth 1 --branch "$SOURCE_REF" \
+            "https://x-access-token:${SRC_TOKEN}@github.com/${SRC_REPO}.git" engine >/dev/null 2>&1
+      - name: Cache Pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-v1-${{ runner.os }}-${{ hashFiles('engine/**/pubspec.lock') }}
+          restore-keys: |
+            pub-v1-${{ runner.os }}-
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: gomod-v1-${{ runner.os }}-${{ hashFiles('engine/**/go.sum') }}
+          restore-keys: |
+            gomod-v1-${{ runner.os }}-
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/.cocoapods/repos
+          key: pods-v1-ios-${{ hashFiles('engine/**/pubspec.lock') }}
+          restore-keys: |
+            pods-v1-ios-
+      - name: Build and upload iOS client
+        env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_ASC_KEY_ID: ${{ secrets.APPLE_ASC_KEY_ID }}
           APPLE_ASC_ISSUER_ID: ${{ secrets.APPLE_ASC_ISSUER_ID }}
@@ -210,24 +346,17 @@ jobs:
           APPLE_IOS_TESTFLIGHT_EXTERNAL: ${{ vars.APPLE_IOS_TESTFLIGHT_EXTERNAL || 'false' }}
         run: |
           set -Eeuo pipefail
-          git clone --quiet --depth 1 --branch "$SOURCE_REF" \
-            "https://x-access-token:${SRC_TOKEN}@github.com/${SRC_REPO}.git" engine >/dev/null 2>&1
-          bash engine/scripts/ci-ios.sh "$PWD/dist"
-          rm -rf engine
-          ls -lh dist/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: out-ios
-          path: dist/TanchikiNet-ios-unsigned.ipa
-          retention-days: 1
-          if-no-files-found: error
+          bash engine/scripts/ci-ios.sh
+      - name: Clean workspace
+        if: always()
+        run: rm -rf engine
 
   publish:
     needs: [windows, android, macos, ios]
     if: >-
       (github.event_name != 'workflow_dispatch' || inputs.publish) &&
       !failure() && !cancelled() &&
-      (needs.windows.result == 'success' || needs.android.result == 'success' || needs.macos.result == 'success' || needs.ios.result == 'success')
+      (needs.windows.result == 'success' || needs.android.result == 'success' || needs.macos.result == 'success')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -249,7 +378,7 @@ jobs:
             - **Windows (64-bit):** `TanchikiNet-windows-x64-setup.exe` (installer) or `TanchikiNet-windows-x64.zip` (portable)
             - **Android:** `TanchikiNet-android-universal.apk` (`arm64-v8a` + `x86_64`)
             - **macOS:** `TanchikiNet-macos-arm64.zip` (`Apple Silicon` `.app`)
-            - **iOS:** `TanchikiNet-ios-unsigned.ipa`
+            - **iOS:** [Install via TestFlight](https://testflight.apple.com/join/9HV2CBQt)
       - name: Clean up temporary workflow artifacts
         if: always()
         env:
